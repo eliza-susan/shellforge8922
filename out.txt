@@ -1,0 +1,13 @@
+docs
+forge
+grammar.ebnf
+incllude
+main.c
+makefile
+nanokernal
+nanokernel
+out.txt
+src
+tests
+tmp
+tmp2

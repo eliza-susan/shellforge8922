@@ -1,0 +1,49 @@
+int builtin_fg(int jobno)
+{
+    job_t *j = job_find(jobno);
+
+    if(j == NULL)
+    {
+        fprintf(stderr,
+                "fg: no such job %%%d\n",
+                jobno);
+        return 1;
+    }
+
+    /* Give terminal to job */
+
+    tcsetpgrp(STDIN_FILENO,
+              j->pgid);
+
+    /* Resume if stopped */
+
+    if(j->state == STOPPED)
+    {
+        kill(-j->pgid,
+             SIGCONT);
+    }
+
+    j->state = RUNNING;
+
+    int status;
+
+    waitpid(-j->pgid,
+            &status,
+            WUNTRACED);
+
+    /* Return terminal to shell */
+
+    tcsetpgrp(STDIN_FILENO,
+              getpgrp());
+
+    if(WIFSTOPPED(status))
+    {
+        j->state = STOPPED;
+    }
+    else
+    {
+        job_remove(j);
+    }
+
+    return 0;
+}
